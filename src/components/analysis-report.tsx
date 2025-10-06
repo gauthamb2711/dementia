@@ -34,8 +34,11 @@ const getPerformanceScore = (data: AnalysisReportData): number | null => {
             return scores.reduce((a, b) => a + b, 0) / scores.length;
         }
     }
-    if ('riskScore' in data) { // Speech & Text
-        return 100 - data.riskScore;
+    if ('memoryRecall' in data && 'riskScore' in data) { // Speech & Text
+        const baseScore = data.memoryRecall;
+        // Simple heuristic: performance is inversely related to risk, but starts with memory recall
+        const score = Math.max(0, baseScore - (data.riskScore / 2));
+        return Math.min(100, score);
     }
     if ('cognitiveRiskScore' in data) { // Vocal
         return 100 - data.cognitiveRiskScore;
@@ -94,7 +97,7 @@ export function AnalysisReport({ data, onBack }: AnalysisReportProps) {
           
           <div className="md:col-span-2 space-y-6">
               {Object.entries(data).map(([key, value]) => {
-                if (['title', 'riskScore', 'cognitiveRiskScore', 'recommendation', 'strengths', 'weaknesses', 'nextSteps', 'observation', 'observations', 'cognitiveObservations', 'concentrationScore', 'processingSpeedScore', 'memoryRecallScore', 'creativityScore'].includes(key)) return null;
+                if (['title', 'riskScore', 'cognitiveRiskScore', 'recommendation', 'strengths', 'weaknesses', 'nextSteps', 'observation', 'observations', 'cognitiveObservations', 'concentrationScore', 'processingSpeedScore', 'memoryRecallScore', 'creativityScore', 'memoryRecall'].includes(key)) return null;
 
                 const formattedKey = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
                 
