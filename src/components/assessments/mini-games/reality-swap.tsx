@@ -4,10 +4,10 @@ import { useToast } from '@/hooks/use-toast';
 import { generateMiniGameChallenge, type GenerateMiniGameChallengeOutput } from '@/ai/flows/generate-mini-game-challenge';
 import { analyzeMiniGameResponse } from '@/ai/flows/analyze-mini-game-response';
 import type { AnalysisReportData } from '@/lib/types';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BaseGameLayout } from './base-game-layout';
+import { cn } from '@/lib/utils';
 
 interface RealitySwapProps {
   setIsLoading: (isLoading: boolean) => void;
@@ -75,18 +75,22 @@ export function RealitySwap({ setIsLoading: setContainerLoading, setAnalysisResu
     >
       {isLoadingChallenge ? (
         <div className="space-y-4">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
         </div>
       ) : (
-        <RadioGroup value={userResponse} onValueChange={setUserResponse} className="space-y-2">
+        <div className="space-y-3">
           {scenarios.map((scenario, index) => (
-             <Label key={index} htmlFor={`scenario-${index}`} className="flex items-start space-x-3 p-4 rounded-md border border-input has-[input:checked]:border-primary bg-secondary">
-               <RadioGroupItem value={scenario} id={`scenario-${index}`} className="mt-1"/>
-               <span className="font-normal text-secondary-foreground">{`Scenario ${index + 1}: ${scenario}`}</span>
-             </Label>
+            <Button
+                key={index}
+                variant={userResponse === scenario ? 'default' : 'secondary'}
+                onClick={() => setUserResponse(scenario)}
+                className="w-full h-auto text-wrap p-4 justify-start"
+            >
+               <span className="font-normal text-left">{`Scenario ${index + 1}: ${scenario}`}</span>
+             </Button>
           ))}
-        </RadioGroup>
+        </div>
       )}
     </BaseGameLayout>
   );
