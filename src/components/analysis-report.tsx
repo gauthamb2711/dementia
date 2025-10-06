@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle, AlertTriangle, List, Star, TrendingDown } from 
 import type { AnalysisReportData } from '@/lib/types';
 import { RiskScoreChart } from './risk-score-chart';
 import { Separator } from './ui/separator';
+import { PerformanceSummary } from './performance-summary';
 
 interface AnalysisReportProps {
   data: AnalysisReportData;
@@ -26,6 +27,31 @@ function getRecommendationInfo(recommendation: string | undefined) {
     }
 }
 
+const getPerformanceScore = (data: AnalysisReportData): number | null => {
+    if ('concentrationScore' in data) { // MiniGame
+        const scores = [data.concentrationScore, data.processingSpeedScore, data.memoryRecallScore, data.creativityScore].filter(s => typeof s === 'number');
+        if (scores.length > 0) {
+            return scores.reduce((a, b) => a + b, 0) / scores.length;
+        }
+    }
+    if ('riskScore' in data) { // Speech & Text
+        return 100 - data.riskScore;
+    }
+    if ('cognitiveRiskScore' in data) { // Vocal
+        return 100 - data.cognitiveRiskScore;
+    }
+    // For clock and story, we can derive a score from the text analysis length
+    if('numberPlacement' in data){ // Clock
+        const totalLength = data.numberPlacement.length + data.handPosition.length + data.overallStructure.length;
+        return Math.min(100, Math.max(0, totalLength / 10)); // Heuristic
+    }
+    if('logic' in data){ // Story
+         const totalLength = data.logic.length + data.coherence.length + data.creativity.length + data.recall.length;
+        return Math.min(100, Math.max(0, totalLength / 20)); // Heuristic
+    }
+    return null;
+}
+
 export function AnalysisReport({ data, onBack }: AnalysisReportProps) {
   const riskScore = 'riskScore' in data ? data.riskScore : ('cognitiveRiskScore' in data ? data.cognitiveRiskScore : null);
   const recommendation = 'recommendation' in data ? data.recommendation : undefined;
@@ -35,8 +61,7 @@ export function AnalysisReport({ data, onBack }: AnalysisReportProps) {
   const nextSteps = 'nextSteps' in data ? data.nextSteps : [];
   
   const recommendationInfo = getRecommendationInfo(recommendation);
-
-  const isFullReport = riskScore !== null && recommendation;
+  const performanceScore = getPerformanceScore(data);
 
   return (
     <div className="p-4 md:p-6 max-w-4xl mx-auto">
@@ -54,19 +79,22 @@ export function AnalysisReport({ data, onBack }: AnalysisReportProps) {
           </div>
         </CardHeader>
         <CardContent className="p-6 grid gap-8 md:grid-cols-3">
-          {riskScore !== null && (
-            <div className="md:col-span-1 flex flex-col items-center justify-center">
-              <h3 className="text-lg font-semibold mb-2 text-center">Cognitive Risk Score</h3>
-              <RiskScoreChart score={riskScore} />
-               <p className="text-center text-muted-foreground text-sm mt-2">
-                This score is an estimate based on this assessment and is not a clinical diagnosis.
-              </p>
-            </div>
-          )}
+          <div className="md:col-span-1 flex flex-col items-center justify-start gap-8">
+            {performanceScore !== null && <PerformanceSummary score={performanceScore} />}
+            {riskScore !== null && (
+                <div className="flex flex-col items-center justify-center w-full">
+                <h3 className="text-lg font-semibold mb-2 text-center">Cognitive Risk Score</h3>
+                <RiskScoreChart score={riskScore} />
+                <p className="text-center text-muted-foreground text-sm mt-2">
+                    This score is an estimate based on this assessment and is not a clinical diagnosis.
+                </p>
+                </div>
+            )}
+          </div>
           
-          <div className={riskScore !== null ? "md:col-span-2 space-y-6" : "md:col-span-3 space-y-6"}>
+          <div className="md:col-span-2 space-y-6">
               {Object.entries(data).map(([key, value]) => {
-                if (['title', 'riskScore', 'cognitiveRiskScore', 'recommendation', 'strengths', 'weaknesses', 'nextSteps', 'observation', 'observations', 'cognitiveObservations'].includes(key)) return null;
+                if (['title', 'riskScore', 'cognitiveRiskScore', 'recommendation', 'strengths', 'weaknesses', 'nextSteps', 'observation', 'observations', 'cognitiveObservations', 'concentrationScore', 'processingSpeedScore', 'memoryRecallScore', 'creativityScore'].includes(key)) return null;
 
                 const formattedKey = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
                 
