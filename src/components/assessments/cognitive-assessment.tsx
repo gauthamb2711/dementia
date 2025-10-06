@@ -4,29 +4,40 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Mic, MicOff } from 'lucide-react';
+import { Mic, MicOff, StopCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeSpeechAndText } from '@/ai/flows/analyze-user-input-for-dementia-signs';
 import type { AnalysisReportData } from '@/lib/types';
 import { MEMORY_WORDS } from '@/lib/constants';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { useAudioRecorder } from '@/hooks/use-audio-recorder';
+import { transcribeAudio } from '@/ai/flows/transcribe-audio';
 
 interface CognitiveAssessmentProps {
   setIsLoading: (isLoading: boolean) => void;
   setAnalysisResult: (result: AnalysisReportData | null) => void;
 }
 
-const FAKE_TRANSCRIPTION = "I went to the park today and saw some birds. It was a beautiful day, the sun was shining. I remembered some of the words from the list, like river, sun, and house. It was a nice walk.";
+const blobToDataURL = (blob: Blob): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+};
 
 export const CognitiveAssessment: FC<CognitiveAssessmentProps> = ({ setIsLoading, setAnalysisResult }) => {
   const [text, setText] = useState('');
-  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const [isMemoryTaskActive, setIsMemoryTaskActive] = useState(false);
   const [memoryTaskStage, setMemoryTaskStage] = useState<'idle' | 'memorizing' | 'recalling'>('idle');
   const [countdown, setCountdown] = useState(15);
   const { toast } = useToast();
   const countdownIntervalRef = useRef<NodeJS.Timeout>();
+  const { isRecording, startRecording, stopRecording, audioBlob, resetRecording } = useAudioRecorder();
+
 
   useEffect(() => {
     return () => {
@@ -37,18 +48,40 @@ export const CognitiveAssessment: FC<CognitiveAssessmentProps> = ({ setIsLoading
   }, []);
 
   const handleRecord = () => {
-    setIsRecording((prev) => !prev);
-    if (!isRecording) {
-      setTimeout(() => {
-        setText((prev) => prev ? `${prev}\n${FAKE_TRANSCRIPTION}`: FAKE_TRANSCRIPTION);
-        setIsRecording(false);
+    if (isRecording) {
+      stopRecording();
+    } else {
+      startRecording();
+    }
+  };
+
+  useEffect(() => {
+    async function transcribe() {
+      if (!audioBlob) return;
+      
+      setIsTranscribing(true);
+      try {
+        const audioDataUri = await blobToDataURL(audioBlob);
+        const result = await transcribeAudio({ audioDataUri });
+        setText((prev) => (prev ? `${prev}\n${result.transcription}` : result.transcription));
         toast({
           title: 'Transcription Complete',
           description: 'Your spoken words have been added to the text area.',
         });
-      }, 3000);
+      } catch (error) {
+        console.error('Transcription failed:', error);
+        toast({
+          title: 'Transcription Failed',
+          description: 'Could not transcribe audio. Please try again.',
+          variant: 'destructive',
+        });
+      } finally {
+        setIsTranscribing(false);
+        resetRecording();
+      }
     }
-  };
+    transcribe();
+  }, [audioBlob, toast, resetRecording]);
   
   const startMemoryTask = () => {
     setIsMemoryTaskActive(true);
@@ -123,12 +156,18 @@ export const CognitiveAssessment: FC<CognitiveAssessmentProps> = ({ setIsLoading
         );
       default:
         return (
-          <Button onClick={startMemoryTask} className="w-full md:w-auto mt-4">
+          <Button onClick={startMemoryTask} className="w-full md:w-auto mt-4" disabled={isRecording || isTranscribing}>
             Start 15-Second Memory Task
           </Button>
         );
     }
   };
+  
+  const getRecordButtonContent = () => {
+    if (isRecording) return <><StopCircle /> Stop Recording</>;
+    if (isTranscribing) return 'Transcribing...';
+    return <><Mic /> Record Audio</>;
+  }
 
   return (
     <div className="flex flex-col h-full p-4 md:p-6">
@@ -146,14 +185,13 @@ export const CognitiveAssessment: FC<CognitiveAssessmentProps> = ({ setIsLoading
               value={text}
               onChange={(e) => setText(e.target.value)}
               className="w-full h-full text-base resize-none"
-              disabled={memoryTaskStage === 'memorizing'}
+              disabled={memoryTaskStage === 'memorizing' || isRecording || isTranscribing}
             />
           </div>
           <div className="flex flex-col md:flex-row gap-2 justify-between items-center">
             <div className="flex gap-2">
-              <Button onClick={handleRecord} variant={isRecording ? 'destructive' : 'outline'}>
-                {isRecording ? <MicOff /> : <Mic />}
-                {isRecording ? 'Recording...' : 'Record Audio'}
+              <Button onClick={handleRecord} variant={isRecording ? 'destructive' : 'outline'} disabled={isTranscribing}>
+                {getRecordButtonContent()}
               </Button>
             </div>
             {renderMemoryTask()}
@@ -161,7 +199,7 @@ export const CognitiveAssessment: FC<CognitiveAssessmentProps> = ({ setIsLoading
         </CardContent>
       </Card>
       <div className="mt-4 flex justify-end">
-        <Button onClick={handleSubmit} size="lg">Submit for Analysis</Button>
+        <Button onClick={handleSubmit} size="lg" disabled={isRecording || isTranscribing}>Submit for Analysis</Button>
       </div>
     </div>
   );

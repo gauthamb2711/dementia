@@ -8,3 +8,4 @@ import '@/ai/flows/analyze-user-input-for-dementia-signs.ts';
 import '@/ai/flows/analyze-voice-biometrics.ts';
 import '@/ai/flows/generate-mini-game-challenge.ts';
 import '@/ai/flows/mindy-chat-flow.ts';
+import '@/ai/flows/transcribe-audio.ts';
