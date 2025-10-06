@@ -26,8 +26,13 @@ import { MindyChat } from './assessments/mindy-chat';
 import { ClockDrawingTest } from './assessments/clock-drawing-test';
 import { VocalAnalysisTest } from './assessments/vocal-analysis-test';
 import { StoryBuilder } from './assessments/story-builder';
-import { MiniGamesHub } from './assessments/mini-games-hub';
 import { AnalysisReport } from './analysis-report';
+import { FocusPulse } from './assessments/mini-games/focus-pulse';
+import { ReverseRecallChallenge } from './assessments/mini-games/reverse-recall-challenge';
+import { SoundRecall } from './assessments/mini-games/sound-recall';
+import { CreativeSpark } from './assessments/mini-games/creative-spark';
+import { RealitySwap } from './assessments/mini-games/reality-swap';
+import { WordMaze } from './assessments/mini-games/word-maze';
 
 export function AppLayout() {
   const [activeModule, setActiveModule] = useState<AssessmentModule>('dashboard');
@@ -70,8 +75,18 @@ export function AppLayout() {
         return <VocalAnalysisTest {...props} />;
       case 'story-builder':
         return <StoryBuilder {...props} />;
-      case 'mini-games':
-        return <MiniGamesHub {...props} />;
+      case 'focus-pulse':
+        return <FocusPulse {...props} />;
+      case 'reverse-recall-challenge':
+        return <ReverseRecallChallenge {...props} />;
+      case 'sound-recall':
+        return <SoundRecall {...props} />;
+      case 'creative-spark':
+        return <CreativeSpark {...props} />;
+      case 'reality-swap':
+        return <RealitySwap {...props} />;
+      case 'word-maze':
+        return <WordMaze {...props} />;
       default:
         return <CognitiveAssessment {...props} />;
     }

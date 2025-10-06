@@ -18,4 +18,9 @@ export type AssessmentModule =
   | 'clock-drawing'
   | 'vocal-analysis'
   | 'story-builder'
-  | 'mini-games';
+  | 'focus-pulse'
+  | 'reverse-recall-challenge'
+  | 'sound-recall'
+  | 'creative-spark'
+  | 'reality-swap'
+  | 'word-maze';

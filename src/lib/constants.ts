@@ -5,6 +5,12 @@ import {
   LayoutDashboard,
   BookOpenText,
   Voicemail,
+  Zap,
+  Repeat,
+  Ear,
+  Sparkles,
+  Shuffle,
+  Milestone,
 } from "lucide-react";
 import type { AssessmentModule } from "./types";
 
@@ -38,11 +44,12 @@ export const NAV_ITEMS: {
     label: "Story Builder",
     icon: BookOpenText,
   },
-  {
-    id: "mini-games",
-    label: "Mini Games",
-    icon: Gamepad2,
-  },
+  { id: "focus-pulse", label: "Focus Pulse", icon: Zap },
+  { id: "reverse-recall-challenge", label: "Reverse Recall", icon: Repeat },
+  { id: "sound-recall", label: "Sound Recall", icon: Ear },
+  { id: "creative-spark", label: "Creative Spark", icon: Sparkles },
+  { id: "reality-swap", label: "Reality Swap", icon: Shuffle },
+  { id: "word-maze", label: "Word Maze", icon: Milestone },
 ];
 
 export const MEMORY_WORDS = [
@@ -58,13 +65,4 @@ export const MEMORY_WORDS = [
   "Book",
   "Key",
   "House",
-];
-
-export const MINI_GAMES = [
-  { id: "focus-pulse", name: "Focus Pulse", description: "Test your concentration with quick puzzles." },
-  { id: "reverse-recall-challenge", name: "Reverse Recall", description: "Remember and recite in reverse." },
-  { id: "sound-recall", name: "Sound Recall", description: "Evoke memories from imagined sounds." },
-  { id: "creative-spark", name: "Creative Spark", description: "Answer abstract questions imaginatively." },
-  { id: "reality-swap", name: "Reality Swap", description: "Distinguish real from fictional scenarios." },
-  { id: "word-maze", name: "Word Maze", description: "Find the next word in a logical sequence." },
 ];
