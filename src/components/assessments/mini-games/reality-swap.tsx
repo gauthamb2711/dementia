@@ -27,9 +27,14 @@ export function RealitySwap({ setIsLoading: setContainerLoading, setAnalysisResu
       try {
         const data = await generateMiniGameChallenge({ gameType: 'reality-swap', difficulty: 'medium' });
         setChallengeData(data);
-        // Assuming challenge is two sentences separated by a newline
-        const parsedScenarios = data.challenge.split('\n').filter(s => s.trim() !== '');
+        
+        const parsedScenarios = data.challenge
+          .split(/Scenario \d: /)
+          .map(s => s.trim())
+          .filter(s => s);
+        
         setScenarios(parsedScenarios);
+
       } catch (error) {
         toast({ title: 'Failed to load challenge', variant: 'destructive' });
       } finally {
@@ -78,7 +83,7 @@ export function RealitySwap({ setIsLoading: setContainerLoading, setAnalysisResu
           {scenarios.map((scenario, index) => (
              <Label key={index} htmlFor={`scenario-${index}`} className="flex items-start space-x-3 p-4 rounded-md border border-input has-[input:checked]:border-primary bg-secondary">
                <RadioGroupItem value={scenario} id={`scenario-${index}`} className="mt-1"/>
-               <span className="font-normal text-secondary-foreground">{scenario}</span>
+               <span className="font-normal text-secondary-foreground">{`Scenario ${index + 1}: ${scenario}`}</span>
              </Label>
           ))}
         </RadioGroup>
